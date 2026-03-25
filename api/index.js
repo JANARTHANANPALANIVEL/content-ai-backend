@@ -1,11 +1,11 @@
-const express = require('express');
-const cors = require('cors');
-const dotenv = require('dotenv');
-const { createClient } = require('@supabase/supabase-js');
-const multer = require('multer');
-const { v4: uuidv4 } = require('uuid');
-const rateLimit = require('express-rate-limit');
-const { GoogleGenAI } = require('@google/genai');
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import { createClient } from '@supabase/supabase-js';
+import multer from 'multer';
+import { v4 as uuidv4 } from 'uuid';
+import rateLimit from 'express-rate-limit';
+import { GoogleGenAI } from '@google/genai';
 
 // Load environment variables
 dotenv.config();
@@ -26,7 +26,7 @@ requiredEnv.forEach((key) => {
 });
 
 // ✅ FIX: parse timeout once at startup, not per-request
-const AI_TIMEOUT = parseInt(process.env.REQUEST_TIMEOUT) || 20000;
+const AI_TIMEOUT = parseInt(process.env.REQUEST_TIMEOUT) || 9000;
 
 // Initialize Express
 const app = express();
@@ -60,7 +60,7 @@ const supabase = createClient(
 // Configure multer for file uploads
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  limits: { fileSize: 4 * 1024 * 1024 }, // 5MB
 });
 
 // ✅ Rate limiters
@@ -479,12 +479,4 @@ app.get('/api/dashboard/stats', authenticateToken, async (req, res) => {
     res.status(500).json({ detail: error.message });
   }
 });
-
-// Start server
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`✅ CampaignAI Backend running on port ${PORT}`);
-  console.log(`📡 API: http://localhost:${PORT}/api`);
-  console.log(`🔗 Supabase: ${process.env.SUPABASE_URL}`);
-});
-
-module.exports = app;
+export default app;
